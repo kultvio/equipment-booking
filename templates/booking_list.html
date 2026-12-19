@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Заявки · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <div class="section-head">
+    <h1>{% if perms.bookings.review_booking %}Все заявки{% else %}Мои брони{% endif %}</h1>
+    <form method="get" class="filter">
+      <label for="status">Статус</label>
+      <select id="status" name="status">
+        <option value="">Любой</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="secondary">Показать</button>
+    </form>
+  </div>
+  <div class="rows">
+    {% for booking in page %}
+      <article class="panel row">
+        <div>
+          <h2><a href="{% url 'booking' booking.pk %}">{{ booking.equipment.name }} · {{ booking.equipment.inventory_number }}</a></h2>
+          <p class="muted">
+            {{ booking.starts_at|date:"d.m.Y H:i" }} — {{ booking.ends_at|date:"d.m.Y H:i" }}
+            {% if perms.bookings.review_booking %} · {{ booking.student.username }}{% endif %}
+          </p>
+        </div>
+        <span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span>
+      </article>
+    {% empty %}
+      <p class="panel">Заявок пока нет.</p>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Страницы заявок">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">← Предыдущая</a>{% endif %}
+      <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Следующая →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

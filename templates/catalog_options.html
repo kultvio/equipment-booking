@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Справочники · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'add_equipment' %}">← Добавление оборудования</a>
+  <h1>Справочники каталога</h1>
+  <div class="grid">
+    <section class="panel">
+      <h2>Категории</h2>
+      <form method="post" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="category">
+        {{ category_form.as_p }}
+        <button type="submit">Добавить категорию</button>
+      </form>
+      {% if categories %}
+        <ul>
+          {% for category in categories %}<li>{{ category.name }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <h2>Места выдачи</h2>
+      <form method="post" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="location">
+        {{ location_form.as_p }}
+        <button type="submit">Добавить место выдачи</button>
+      </form>
+      {% if locations %}
+        <ul>
+          {% for location in locations %}<li>{{ location.name }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

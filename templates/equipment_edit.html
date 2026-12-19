@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ equipment.inventory_number }} · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'catalog' %}{% if not equipment.active %}?archived=1{% endif %}">← Каталог</a>
+  <section class="panel narrow">
+    <p class="category">Инвентарный код: {{ equipment.inventory_number }}</p>
+    <h1>Редактирование экземпляра</h1>
+    {% if not equipment.active %}<p class="badge">Снят с каталога</p>{% endif %}
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Сохранить</button>
+    </form>
+    <hr>
+    <form method="post" action="{% url 'equipment_visibility' equipment.inventory_number %}">
+      {% csrf_token %}
+      {% if equipment.active %}
+        <button class="secondary" name="action" value="archive">Снять с каталога</button>
+      {% else %}
+        <button class="secondary" name="action" value="restore">Вернуть в каталог</button>
+      {% endif %}
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Бронирование оборудования{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="{% url 'catalog' %}">Оборудование <span>ТОГУ</span></a>
+      {% if user.is_authenticated %}
+        <nav aria-label="Основное меню">
+          <a href="{% url 'catalog' %}">Каталог</a>
+          {% if perms.bookings.review_booking or perms.bookings.request_booking %}
+            <a href="{% url 'bookings' %}">{% if perms.bookings.review_booking %}Все заявки{% else %}Мои брони{% endif %}</a>
+          {% endif %}
+        </nav>
+        <div class="account">
+          <span>{{ user.first_name|default:user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="quiet">Выйти</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+  <main{% block main_attributes %}{% endblock %}>
+    {% for message in messages %}
+      <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

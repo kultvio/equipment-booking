@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Бронь №{{ booking.pk }} · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'bookings' %}">← К заявкам</a>
+  <article class="panel narrow">
+    <p class="category">Заявка №{{ booking.pk }} · {{ booking.equipment.inventory_number }}</p>
+    <h1>{{ booking.equipment.name }}</h1>
+    <p><span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></p>
+    <dl>
+      <dt>Время брони</dt>
+      <dd>{{ booking.starts_at|date:"d.m.Y H:i" }} — {{ booking.ends_at|date:"d.m.Y H:i" }}</dd>
+      <dt>Место выдачи</dt>
+      <dd>{{ booking.equipment.location }}</dd>
+      {% if perms.bookings.review_booking %}
+        <dt>Студент</dt>
+        <dd>{{ booking.student.first_name|default:booking.student.username }} ({{ booking.student.username }})</dd>
+      {% endif %}
+      {% if booking.issued_at %}
+        <dt>Выдано</dt>
+        <dd>{{ booking.issued_at|date:"d.m.Y H:i" }}</dd>
+      {% endif %}
+      {% if booking.returned_at %}
+        <dt>Возвращено</dt>
+        <dd>{{ booking.returned_at|date:"d.m.Y H:i" }}</dd>
+      {% endif %}
+      <dt>Цель бронирования</dt>
+      <dd class="purpose">{{ booking.purpose }}</dd>
+    </dl>
+    {% if perms.bookings.review_booking and booking.status == "approved" and not actions %}
+      <p class="muted">Выдачу можно оформить в пределах времени бронирования.</p>
+    {% endif %}
+    {% if actions %}
+      <form class="actions" method="post" action="{% url 'change_status' booking.pk %}">
+        {% csrf_token %}
+        {% if "approved" in actions %}<button name="status" value="approved">Подтвердить</button>{% endif %}
+        {% if "rejected" in actions %}<button class="secondary" name="status" value="rejected">Отклонить</button>{% endif %}
+        {% if "issued" in actions %}<button name="status" value="issued">Отметить выдачу</button>{% endif %}
+        {% if "returned" in actions %}<button name="status" value="returned">Отметить возврат</button>{% endif %}
+        {% if "revoked" in actions %}<button class="secondary" name="status" value="revoked">Отозвать бронь</button>{% endif %}
+        {% if "cancelled" in actions %}<button class="secondary" name="status" value="cancelled">Отменить бронь</button>{% endif %}
+      </form>
+    {% endif %}
+  </article>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Новая бронь · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'catalog' %}?{{ interval_query }}#period">← Изменить время</a>
+  <section class="panel narrow">
+    <p class="category">{{ equipment.category }} · {{ equipment.location }}</p>
+    <h1>Бронь на {{ equipment.name }}</h1>
+    <p>{{ start|date:"d.m.Y H:i" }} — {{ end|date:"d.m.Y H:i" }}</p>
+    {% if available %}
+      <p><span class="badge approved">Свободно на этот период: {{ available }}</span></p>
+      <form method="post" class="stack">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Отправить заявку</button>
+      </form>
+    {% else %}
+      <p class="notice error" role="status">На выбранное время свободных экземпляров нет. Выберите другой период.</p>
+    {% endif %}
+  </section>
+{% endblock %}

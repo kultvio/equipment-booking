@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Каталог · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <div class="section-head">
+    <h1>Каталог оборудования</h1>
+    <div class="actions">
+      <a class="button secondary" href="{% url 'catalog_options' %}">Справочники</a>
+      <a class="button" href="{% url 'add_equipment' %}">Добавить оборудование</a>
+    </div>
+  </div>
+  <dl class="inventory" aria-label="Учёт оборудования">
+    <div class="panel"><dt>Единиц в каталоге</dt><dd>{{ inventory.total }}</dd></div>
+    <div class="panel"><dt>Зарезервировано</dt><dd>{{ inventory.reserved }}</dd></div>
+    <div class="panel"><dt>На руках</dt><dd>{{ inventory.issued }}</dd></div>
+    <div class="panel"><dt>Возвратов за всё время</dt><dd>{{ inventory.returns }}</dd></div>
+  </dl>
+  <form method="get" class="filter catalog-filter">
+    <label for="code">Инвентарный код</label>
+    <input id="code" name="code" value="{{ code }}" placeholder="Например, EQ-000001">
+    <label><input type="checkbox" name="archived" value="1"{% if show_archived %} checked{% endif %}> Показать снятые</label>
+    <button class="secondary" type="submit">Найти</button>
+  </form>
+  <div class="grid">
+    {% for equipment in equipment_list %}
+      <article class="panel equipment">
+        <p class="category">{{ equipment.category }} · {{ equipment.inventory_number }}</p>
+        <h2>{{ equipment.name }}</h2>
+        <p>{{ equipment.description }}</p>
+        <p class="muted location">{{ equipment.location }}</p>
+        <p>
+          {% if equipment.is_issued %}
+            <span class="badge issued">На руках</span>
+          {% elif equipment.is_reserved %}
+            <span class="badge pending">Зарезервировано</span>
+          {% else %}
+            <span class="badge">Свободно</span>
+          {% endif %}
+        </p>
+        <p class="muted">Возвратов: {{ equipment.return_count }}</p>
+        <a href="{% url 'edit_equipment' equipment.inventory_number %}" aria-label="Редактировать {{ equipment.inventory_number }}">Редактировать</a>
+      </article>
+    {% empty %}
+      <p>Действующих экземпляров не найдено.</p>
+    {% endfor %}
+  </div>
+  {% if show_archived %}
+    <h2 class="archived-heading">Снятые с каталога</h2>
+    <div class="rows">
+      {% for equipment in archived_list %}
+        <article class="panel row">
+          <h2>{{ equipment.name }} · {{ equipment.inventory_number }}</h2>
+          <a href="{% url 'edit_equipment' equipment.inventory_number %}">Редактировать {{ equipment.inventory_number }}</a>
+        </article>
+      {% empty %}
+        <p>Снятых экземпляров не найдено.</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

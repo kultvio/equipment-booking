@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Добавление оборудования · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'catalog' %}">← Каталог</a>
+  <section class="panel narrow">
+    <h1>Добавление оборудования</h1>
+    <p class="muted">Каждому экземпляру будет присвоен отдельный инвентарный код.</p>
+    <p><a href="{% url 'catalog_options' %}">Добавить категорию или место выдачи</a></p>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Добавить в каталог</button>
+    </form>
+  </section>
+{% endblock %}

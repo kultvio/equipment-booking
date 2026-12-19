@@ -1,0 +1,12 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Регистрация · Оборудование ТОГУ{% endblock %}
+{% block auth_content %}
+    <h1>Регистрация</h1>
+    <p class="muted">Создайте аккаунт студента для бронирования оборудования.</p>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="auth-switch">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+{% endblock %}

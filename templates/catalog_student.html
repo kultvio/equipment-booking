@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Каталог · Оборудование ТОГУ{% endblock %}
+{% block content %}
+  <h1>Каталог оборудования</h1>
+  <section class="panel period-panel" id="period" aria-label="Период бронирования">
+    <form method="get" class="period-form">
+      <div>
+        {{ period.starts_at.label_tag }}
+        {{ period.starts_at }}
+        {{ period.starts_at.errors }}
+      </div>
+      <div>
+        {{ period.ends_at.label_tag }}
+        {{ period.ends_at }}
+        {{ period.ends_at.errors }}
+      </div>
+      <button type="submit">Проверить наличие</button>
+    </form>
+    <p class="muted">Часовой пояс: {{ zone }}.</p>
+  </section>
+  <div class="grid">
+    {% for model in models %}
+      <article class="panel equipment">
+        <p class="category">{{ model.equipment.category }}</p>
+        <h2>{{ model.equipment.name }}</h2>
+        <p>{{ model.equipment.description }}</p>
+        <p class="muted location">{{ model.equipment.location }}</p>
+        <p>
+          {% if model.available %}
+            <span class="badge approved">{% if interval_query %}Свободно на этот период{% else %}Свободно сейчас{% endif %}: {{ model.available }} из {{ model.total }}</span>
+          {% else %}
+            <span class="badge rejected">{% if interval_query %}Нет свободных на этот период{% else %}Сейчас все заняты{% endif %} · 0 из {{ model.total }}</span>
+          {% endif %}
+        </p>
+        {% if perms.bookings.request_booking %}
+          {% if interval_query and model.available %}
+            <a class="button" href="{% url 'book' model.equipment.pk %}?{{ interval_query }}">Забронировать</a>
+          {% elif not interval_query %}
+            <a href="#period">Выбрать время</a>
+          {% endif %}
+        {% endif %}
+      </article>
+    {% empty %}
+      <p>Оборудование пока не добавлено.</p>
+    {% endfor %}
+  </div>
+{% endblock %}
